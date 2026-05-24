@@ -1,0 +1,25 @@
+{
+  "name": "Minha Listinha",
+  "short_name": "Listinha",
+  "description": "Lista de compras da Marcela e Ricardo",
+  "start_url": "/minha-listinha/",
+  "scope": "/minha-listinha/",
+  "display": "standalone",
+  "background_color": "#FFFAF5",
+  "theme_color": "#C97A8F",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
