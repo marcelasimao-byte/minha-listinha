@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Listinha 🛍️</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #F7C5D0; --rose-dark: #E8A0B0; --rose-deep: #C97A8F;
+    --butter: #FDF2B3; --butter-dark: #F0DC6A; --butter-deep: #B89A00;
+    --cream: #FFFAF5; --white: #FFFFFF;
+    --text: #4A3540; --text-light: #9A7585;
+    --urgent-bg: #FDE8E8; --urgent-c: #C0506A; --urgent-acc: #F4A5A5;
+    --planned-bg: #E3EEFF; --planned-c: #3A72C0; --planned-acc: #A5C8F4;
+    --dream-bg: #F0E8FF; --dream-c: #7A50C0; --dream-acc: #C5A5F4;
+    --shadow: rgba(201,122,143,0.14);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 55% 45% at 5% 5%, rgba(247,197,208,.3) 0%, transparent 65%),
+      radial-gradient(ellipse 45% 55% at 95% 90%, rgba(253,242,179,.4) 0%, transparent 65%),
+      radial-gradient(ellipse 30% 30% at 80% 10%, rgba(247,197,208,.15) 0%, transparent 60%);
+  }
+
+  /* ══ HEADER ══ */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(16px);
+    border-bottom: 1.5px solid rgba(247,197,208,.5);
+    box-shadow: 0 2px 24px var(--shadow);
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--rose), var(--butter));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; box-shadow: 0 3px 12px var(--shadow);
+    flex-shrink: 0;
+  }
+  .logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 600; color: var(--rose-deep);
+  }
+  .logo h1 em { font-style: italic; font-weight: 400; }
+
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .user-filter { display: flex; gap: 5px; }
+  .uf-btn {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1.5px solid transparent; transition: all .2s;
+    background: white; color: var(--text-light); border-color: #ecd8de;
+  }
+  .uf-btn.active-m { background: var(--rose); color: var(--rose-deep); border-color: var(--rose-dark); }
+  .uf-btn.active-r { background: var(--butter); color: var(--butter-deep); border-color: var(--butter-dark); }
+  .uf-btn.active-all { background: var(--text); color: white; border-color: var(--text); }
+
+  .btn-add {
+    padding: 8px 18px; border-radius: 20px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--rose-dark), var(--rose-deep));
+    color: white; font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(201,122,143,.4);
+    transition: transform .15s, box-shadow .15s;
+    font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  }
+  .btn-add:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,122,143,.5); }
+
+  /* ══ STATS BAR ══ */
+  .stats-bar {
+    position: relative; z-index: 10;
+    display: flex; gap: 10px; padding: 14px 28px 0; flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 16px; border-radius: 14px; font-size: 12px; font-weight: 500;
+    border: 1.5px solid;
+  }
+  .stat-chip.all { background: white; border-color: var(--rose); color: var(--rose-deep); }
+  .stat-chip.marc { background: var(--rose); border-color: var(--rose-dark); color: var(--rose-deep); }
+  .stat-chip.rico { background: var(--butter); border-color: var(--butter-dark); color: var(--butter-deep); }
+  .stat-chip strong { font-family: 'Playfair Display', serif; font-size: 15px; }
+
+  /* ══ CATEGORY TABS ══ */
+  .cat-area { position: relative; z-index: 10; padding: 14px 28px 0; }
+  .cat-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 0; }
+  .cat-tab {
+    padding: 9px 20px; border-radius: 20px 20px 0 0;
+    font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    background: rgba(255,255,255,.6); color: var(--text-light);
+    border: 1.5px solid rgba(232,160,176,.4); border-bottom: none;
+    transition: all .2s;
+  }
+  .cat-tab.active {
+    background: white; color: var(--rose-deep); border-color: var(--rose-dark);
+    font-weight: 600;
+  }
+
+  /* ══ KANBAN BOARD ══ */
+  .board-wrap {
+    position: relative; z-index: 10;
+    margin: 0 20px 28px;
+    background: rgba(255,255,255,.75);
+    border: 1.5px solid var(--rose-dark);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    padding: 20px 20px 24px;
+    box-shadow: 0 6px 36px var(--shadow);
+  }
+
+  .sub-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 14px; margin-bottom: 16px;
+    border-bottom: 1.5px dashed rgba(247,197,208,.7);
+  }
+  .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sub-tab {
+    padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 500;
+    cursor: pointer; background: var(--rose); color: var(--rose-deep);
+    border: 1.5px solid var(--rose-dark); opacity: .55; transition: opacity .2s;
+  }
+  .sub-tab.active { opacity: 1; }
+  .sub-add {
+    padding: 4px 10px; border-radius: 12px; font-size: 11px;
+    background: none; border: 1.5px dashed var(--rose-dark);
+    color: var(--text-light); cursor: pointer; transition: background .2s;
+  }
+  .sub-add:hover { background: rgba(247,197,208,.2); }
+
+  .kanban { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+
+  .col-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-radius: 12px; margin-bottom: 12px;
+    font-size: 12px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+  }
+  .col-head.u { background: var(--urgent-bg); color: var(--urgent-c); }
+  .col-head.p { background: var(--planned-bg); color: var(--planned-c); }
+  .col-head.d { background: var(--dream-bg); color: var(--dream-c); }
+  .col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .col-head.u .col-dot { background: var(--urgent-acc); }
+  .col-head.p .col-dot { background: var(--planned-acc); }
+  .col-head.d .col-dot { background: var(--dream-acc); }
+  .col-count {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    background: rgba(255,255,255,.7); padding: 2px 8px; border-radius: 10px;
+  }
+
+  .col-cards { display: flex; flex-direction: column; gap: 10px; min-height: 60px; }
+
+  /* ══ CARD ══ */
+  .card {
+    background: white; border-radius: 14px; overflow: hidden;
+    border: 1.5px solid rgba(247,197,208,.35);
+    box-shadow: 0 2px 14px var(--shadow);
+    transition: transform .2s, box-shadow .2s;
+    cursor: pointer; position: relative;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 26px var(--shadow); }
+  .card-accent { height: 4px; }
+  .card.u .card-accent { background: linear-gradient(90deg, var(--urgent-acc), #f9c5c5); }
+  .card.p .card-accent { background: linear-gradient(90deg, var(--planned-acc), #c5def9); }
+  .card.d .card-accent { background: linear-gradient(90deg, var(--dream-acc), #dac5f9); }
+
+  .card-img-wrap {
+    width: 100%; height: 105px; overflow: hidden;
+    background: linear-gradient(135deg, rgba(247,197,208,.3), rgba(253,242,179,.3));
+    display: flex; align-items: center; justify-content: center; font-size: 38px;
+  }
+  .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  .card-body { padding: 10px 12px 12px; }
+  .card-name { font-size: 12px; font-weight: 600; margin-bottom: 3px; line-height: 1.35; }
+  .card-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; font-weight: 600; color: var(--rose-deep); margin-bottom: 8px;
+  }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 8px;
+    white-space: nowrap;
+  }
+  .badge.marc { background: var(--rose); color: var(--rose-deep); }
+  .badge.rico { background: var(--butter); color: var(--butter-deep); }
+  .badge.both { background: linear-gradient(90deg, var(--rose), var(--butter)); color: var(--text); }
+  .badge.u { background: var(--urgent-bg); color: var(--urgent-c); }
+  .badge.p { background: var(--planned-bg); color: var(--planned-c); }
+  .badge.d { background: var(--dream-bg); color: var(--dream-c); }
+
+  .card-actions {
+    position: absolute; top: 8px; right: 8px;
+    display: flex; gap: 4px; opacity: 0; transition: opacity .2s;
+  }
+  .card:hover .card-actions { opacity: 1; }
+  .action-btn {
+    width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+    background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    transition: transform .15s;
+  }
+  .action-btn:hover { transform: scale(1.15); }
+
+  .card-empty {
+    border: 2px dashed rgba(247,197,208,.6);
+    background: rgba(247,197,208,.06);
+    border-radius: 12px; padding: 18px 10px;
+    text-align: center; color: var(--text-light);
+    font-size: 11px; cursor: pointer; transition: background .2s;
+  }
+  .card-empty:hover { background: rgba(247,197,208,.18); }
+  .card-empty .ep { font-size: 20px; color: var(--rose-dark); margin-bottom: 3px; }
+
+  /* ══ MODAL ══ */
+  .overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(74,53,64,.3); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: white; border-radius: 24px;
+    padding: 26px; width: 100%; max-width: 420px; max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(74,53,64,.22);
+    border: 1.5px solid var(--rose);
+    transform: scale(.92) translateY(20px); transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: var(--rose-deep); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block; font-size: 10px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase;
+    color: var(--text-light); margin-bottom: 6px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 14px; border-radius: 12px;
+    border: 1.5px solid #ecd8de; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text); outline: none;
+    background: var(--cream); transition: border-color .2s;
+    resize: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--rose-dark);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .img-preview-area {
+    width: 100%; height: 130px; border-radius: 14px;
+    border: 2px dashed var(--rose-dark);
+    background: rgba(247,197,208,.08);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-light); font-size: 12px; gap: 5px;
+    transition: background .2s; overflow: hidden; position: relative;
+  }
+  .img-preview-area:hover { background: rgba(247,197,208,.2); }
+  .img-preview-area img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .img-preview-area .icon { font-size: 26px; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag-opt {
+    padding: 5px 13px; border-radius: 12px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1.5px solid transparent; transition: all .15s;
+    opacity: .5;
+  }
+  .tag-opt.selected { opacity: 1; }
+  .tag-opt.pu { background: var(--urgent-bg); color: var(--urgent-c); border-color: var(--urgent-acc); }
+  .tag-opt.pp { background: var(--planned-bg); color: var(--planned-c); border-color: var(--planned-acc); }
+  .tag-opt.pd { background: var(--dream-bg); color: var(--dream-c); border-color: var(--dream-acc); }
+  .tag-opt.om { background: var(--rose); color: var(--rose-deep); border-color: var(--rose-dark); }
+  .tag-opt.or { background: var(--butter); color: var(--butter-deep); border-color: var(--butter-dark); }
+  .tag-opt.ob {
+    background: linear-gradient(90deg, var(--rose), var(--butter));
+    color: var(--text); border-color: var(--rose-dark);
+  }
+
+  .modal-btns { display: flex; gap: 10px; margin-top: 22px; }
+  .btn-cancel {
+    flex: 1; padding: 12px; border-radius: 14px; border: 1.5px solid #ecd8de;
+    background: white; color: var(--text-light); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    transition: background .2s;
+  }
+  .btn-cancel:hover { background: var(--cream); }
+  .btn-save {
+    flex: 2; padding: 12px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, var(--rose-dark), var(--rose-deep));
+    color: white; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(201,122,143,.4);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,122,143,.5); }
+
+  /* img url input extra */
+  .img-url-row { display: flex; gap: 8px; margin-top: 8px; }
+  .img-url-row input { flex: 1; }
+  .img-url-row button {
+    padding: 10px 14px; border-radius: 12px; border: none;
+    background: var(--rose-dark); color: white; cursor: pointer;
+    font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+    white-space: nowrap; transition: background .2s;
+  }
+  .img-url-row button:hover { background: var(--rose-deep); }
+
+  /* hidden file input */
+  #fileInput { display: none; }
+
+  /* empty state */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text-light);
+  }
+  .empty-state .es-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* delete confirm */
+  .del-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(74,53,64,.35); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .del-overlay.open { opacity: 1; pointer-events: all; }
+  .del-box {
+    background: white; border-radius: 20px; padding: 26px; max-width: 320px; width: 100%;
+    text-align: center; border: 1.5px solid #f4a5a5;
+    box-shadow: 0 16px 50px rgba(74,53,64,.2);
+    transform: scale(.9); transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .del-overlay.open .del-box { transform: scale(1); }
+  .del-box h3 { font-family: 'Playfair Display', serif; color: var(--urgent-c); margin-bottom: 8px; }
+  .del-box p { font-size: 13px; color: var(--text-light); margin-bottom: 20px; }
+  .del-btns { display: flex; gap: 10px; }
+  .del-btns button {
+    flex: 1; padding: 10px; border-radius: 12px; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  }
+  .del-no { background: var(--cream); color: var(--text-light); border: 1.5px solid #ecd8de !important; }
+  .del-yes { background: var(--urgent-c); color: white; }
+
+  @media (max-width: 640px) {
+    header { padding: 12px 16px; }
+    .stats-bar { padding: 12px 16px 0; }
+    .cat-area { padding: 12px 16px 0; }
+    .board-wrap { margin: 0 10px 20px; padding: 14px; }
+    .kanban { grid-template-columns: 1fr; gap: 20px; }
+    .logo h1 { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<input type="file" id="fileInput" accept="image/*">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛍️</div>
+    <h1>Minha <em>Listinha</em></h1>
+  </div>
+  <div class="header-right">
+    <div class="user-filter">
+      <div class="uf-btn active-all" data-filter="all" onclick="setFilter('all')">👫 Todos</div>
+      <div class="uf-btn" data-filter="marc" onclick="setFilter('marc')">🌸 Marcela</div>
+      <div class="uf-btn" data-filter="rico" onclick="setFilter('rico')">💛 Ricardo</div>
+    </div>
+    <button class="btn-add" onclick="openModal()">+ Adicionar</button>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats-bar" id="statsBar"></div>
+
+<!-- CATEGORY TABS -->
+<div class="cat-area">
+  <div class="cat-tabs" id="catTabs"></div>
+</div>
+
+<!-- BOARD -->
+<div class="board-wrap">
+  <div class="sub-bar">
+    <div class="sub-tabs" id="subTabs"></div>
+    <button class="sub-add" onclick="promptSubcat()">+ subcategoria</button>
+  </div>
+  <div class="kanban" id="kanban">
+    <div>
+      <div class="col-head u"><span class="col-dot"></span>🔴 Urgente<span class="col-count" id="cnt-u">0</span></div>
+      <div class="col-cards" id="col-u"></div>
+    </div>
+    <div>
+      <div class="col-head p"><span class="col-dot"></span>🔵 Planejado<span class="col-count" id="cnt-p">0</span></div>
+      <div class="col-cards" id="col-p"></div>
+    </div>
+    <div>
+      <div class="col-head d"><span class="col-dot"></span>💜 Sonho<span class="col-count" id="cnt-d">0</span></div>
+      <div class="col-cards" id="col-d"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADICIONAR/EDITAR -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-title">✨ <span id="modalTitle">Novo item</span></div>
+
+    <div class="form-group">
+      <label>Foto do produto</label>
+      <div class="img-preview-area" id="imgPreview" onclick="document.getElementById('fileInput').click()">
+        <span class="icon">📷</span>
+        <span>Clique para upload ou use o link abaixo</span>
+      </div>
+      <div class="img-url-row">
+        <input type="text" id="imgUrl" placeholder="Cole o link da imagem aqui…">
+        <button onclick="loadImgUrl()">Carregar</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Nome do produto</label>
+      <input type="text" id="itemName" placeholder="Ex: Perfume La Vie Est Belle…">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Valor</label>
+        <input type="text" id="itemPrice" placeholder="R$ 0,00" oninput="maskPrice(this)">
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="itemCat" onchange="syncCatSelect()"></select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Subcategoria</label>
+      <input type="text" id="itemSubcat" placeholder="Ex: Skincare, Quarto, Tênis…">
+    </div>
+
+    <div class="form-group">
+      <label>Prioridade</label>
+      <div class="tag-row">
+        <div class="tag-opt pu selected" data-prio="u" onclick="selectPrio(this)">🔴 Urgente</div>
+        <div class="tag-opt pp" data-prio="p" onclick="selectPrio(this)">🔵 Planejado</div>
+        <div class="tag-opt pd" data-prio="d" onclick="selectPrio(this)">💜 Sonho</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Quem quer?</label>
+      <div class="tag-row">
+        <div class="tag-opt om selected" data-owner="marc" onclick="selectOwner(this)">🌸 Marcela</div>
+        <div class="tag-opt or" data-owner="rico" onclick="selectOwner(this)">💛 Ricardo</div>
+        <div class="tag-opt ob" data-owner="both" onclick="selectOwner(this)">👫 Os dois</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Link da loja (opcional)</label>
+      <input type="text" id="itemLink" placeholder="https://…">
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveItem()">Salvar item 🌸</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="del-overlay" id="delOverlay">
+  <div class="del-box">
+    <h3>Remover item?</h3>
+    <p>Tem certeza que quer remover este item da sua listinha?</p>
+    <div class="del-btns">
+      <button class="del-no" onclick="closeDel()">Não, voltar</button>
+      <button class="del-yes" onclick="confirmDel()">Sim, remover</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   SUPABASE CONFIG
+══════════════════════════════════ */
+const SUPABASE_URL = 'https://tvnebmctgklfnteshkbi.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_WfbUkT4FXtJZJ7uFsFPC2w_uVEFkl9H';
+const TABLE = 'items';
+
+async function sbFetch(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': options.prefer || '',
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function dbLoad() {
+  showLoading(true);
+  try {
+    const data = await sbFetch(`${TABLE}?order=created_at.asc`);
+    items = data || [];
+    render();
+  } catch(e) {
+    showToast('❌ Erro ao carregar. Verifique a conexão.', true);
+    console.error(e);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function dbInsert(item) {
+  await sbFetch(TABLE, {
+    method: 'POST',
+    prefer: 'return=representation',
+    body: JSON.stringify(item),
+  });
+}
+
+async function dbUpdate(id, item) {
+  await sbFetch(`${TABLE}?id=eq.${id}`, {
+    method: 'PATCH',
+    prefer: 'return=representation',
+    body: JSON.stringify(item),
+  });
+}
+
+async function dbDelete(id) {
+  await sbFetch(`${TABLE}?id=eq.${id}`, { method: 'DELETE' });
+}
+
+/* ══════════════════════════════════
+   DATA
+══════════════════════════════════ */
+const CATS = {
+  casa:  { label: '🏠 Casa',  subs: ['Quarto', 'Sala', 'Banheiro', 'Cozinha', 'Decoração'] },
+  beleza:{ label: '✨ Beleza', subs: ['Skincare', 'Perfumaria', 'Cabelo', 'Maquiagem'] },
+  moda:  { label: '👗 Moda',   subs: ['Roupas', 'Sapatos', 'Acessórios', 'Bolsas'] },
+  tech:  { label: '📱 Tech',   subs: ['Celular', 'Áudio', 'Games', 'Acessórios Tech'] },
+};
+
+let items = [];
+let catKeys = Object.keys(CATS);
+let activeCat = catKeys[0];
+let activeSub = CATS[activeCat].subs[0];
+let activeFilter = 'all';
+let editId = null;
+let deleteId = null;
+let tempImgData = null;
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* loading / toast */
+function showLoading(on) {
+  let el = document.getElementById('loadingBar');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loadingBar';
+    el.style.cssText = 'position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--rose-dark),var(--butter-dark));z-index:999;transition:opacity .3s;';
+    document.body.appendChild(el);
+  }
+  el.style.opacity = on ? '1' : '0';
+}
+function showToast(msg, err) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;transition:opacity .3s;box-shadow:0 4px 20px rgba(0,0,0,.15);';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = err ? '#fde8e8' : 'var(--rose)';
+  t.style.color = err ? 'var(--urgent-c)' : 'var(--rose-deep)';
+  t.style.opacity = '1';
+  setTimeout(() => t.style.opacity = '0', 2800);
+}
+
+/* ══════════════════════════════════
+   RENDER
+══════════════════════════════════ */
+function render() {
+  renderStats();
+  renderCatTabs();
+  renderSubTabs();
+  renderBoard();
+}
+
+function renderStats() {
+  const all = items;
+  const tot = (arr) => arr.reduce((s,i) => s + parseFloat((i.price||'0').replace(/[^\d,]/g,'').replace(',','.')||0), 0);
+  const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-chip all">🛒 Total <strong>${fmt(tot(all))}</strong></div>
+    <div class="stat-chip marc">🌸 Marcela <strong>${fmt(tot(all.filter(i=>i.owner==='marc'||i.owner==='both')))}</strong></div>
+    <div class="stat-chip rico">💛 Ricardo <strong>${fmt(tot(all.filter(i=>i.owner==='rico'||i.owner==='both')))}</strong></div>
+  `;
+}
+
+function renderCatTabs() {
+  document.getElementById('catTabs').innerHTML = catKeys.map(k => `
+    <div class="cat-tab ${k===activeCat?'active':''}" onclick="setCat('${k}')">${CATS[k].label}</div>
+  `).join('');
+}
+
+function renderSubTabs() {
+  const subs = CATS[activeCat].subs;
+  if (!subs.includes(activeSub)) activeSub = subs[0];
+  document.getElementById('subTabs').innerHTML = subs.map(s => `
+    <div class="sub-tab ${s===activeSub?'active':''}" onclick="setSub('${s}')">${s}</div>
+  `).join('');
+}
+
+function renderBoard() {
+  let visible = items.filter(i => i.cat === activeCat && i.subcat === activeSub);
+  if (activeFilter !== 'all') visible = visible.filter(i => i.owner === activeFilter || i.owner === 'both');
+
+  const prios = ['u','p','d'];
+  prios.forEach(pr => {
+    const col = document.getElementById('col-' + pr);
+    const cnt = document.getElementById('cnt-' + pr);
+    const filtered = visible.filter(i => i.prio === pr);
+    cnt.textContent = filtered.length;
+    col.innerHTML = filtered.map(cardHTML).join('') + `
+      <div class="card-empty" onclick="openModalWith('${pr}')">
+        <div class="ep">＋</div>Adicionar item
+      </div>`;
+  });
+}
+
+function cardHTML(item) {
+  const ownerLabel = {marc:'🌸 Marcela', rico:'💛 Ricardo', both:'👫 Os dois'}[item.owner];
+  const ownerCls = item.owner;
+  const imgContent = item.img
+    ? `<img src="${item.img}" onerror="this.parentElement.innerHTML='📦'" alt="">`
+    : (item.emoji || '📦');
+
+  return `
+    <div class="card ${item.prio}" onclick="openEdit('${item.id}')">
+      <div class="card-accent"></div>
+      <div class="card-actions">
+        <button class="action-btn" title="Editar" onclick="event.stopPropagation();openEdit('${item.id}')">✏️</button>
+        <button class="action-btn" title="Remover" onclick="event.stopPropagation();askDel('${item.id}')">🗑️</button>
+        ${item.link ? `<button class="action-btn" title="Ver produto" onclick="event.stopPropagation();window.open('${item.link}','_blank')">🔗</button>` : ''}
+      </div>
+      <div class="card-img-wrap">${imgContent}</div>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <div class="card-price">${item.price || '—'}</div>
+        <div class="card-meta">
+          <span class="badge ${ownerCls}">${ownerLabel}</span>
+          <span class="badge ${item.prio}">${{u:'🔴 Urgente',p:'🔵 Planejado',d:'💜 Sonho'}[item.prio]}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════
+   NAVIGATION
+══════════════════════════════════ */
+function setCat(k) { activeCat = k; activeSub = CATS[k].subs[0]; render(); }
+function setSub(s) { activeSub = s; renderBoard(); }
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.uf-btn').forEach(b => {
+    b.className = 'uf-btn' + (b.dataset.filter===f ? ' active-'+f : '');
+  });
+  renderBoard(); renderStats();
+}
+
+function promptSubcat() {
+  const name = prompt('Nome da nova subcategoria:');
+  if (!name || !name.trim()) return;
+  const n = name.trim();
+  if (!CATS[activeCat].subs.includes(n)) {
+    CATS[activeCat].subs.push(n);
+    activeSub = n;
+    render();
+  }
+}
+
+/* ══════════════════════════════════
+   MODAL
+══════════════════════════════════ */
+function openModal(prio) {
+  editId = null; tempImgData = null;
+  document.getElementById('modalTitle').textContent = 'Novo item';
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemPrice').value = '';
+  document.getElementById('itemLink').value = '';
+  document.getElementById('imgUrl').value = '';
+  document.getElementById('itemSubcat').value = activeSub;
+  document.getElementById('imgPreview').innerHTML = '<span class="icon">📷</span><span>Clique para upload ou use o link abaixo</span>';
+  populateCatSelect(activeCat);
+  selectPrioVal(prio || 'u');
+  selectOwnerVal('marc');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function openModalWith(prio) { openModal(prio); }
+
+function openEdit(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  editId = id; tempImgData = item.img || null;
+  document.getElementById('modalTitle').textContent = 'Editar item';
+  document.getElementById('itemName').value = item.name || '';
+  document.getElementById('itemPrice').value = item.price || '';
+  document.getElementById('itemLink').value = item.link || '';
+  document.getElementById('imgUrl').value = '';
+  document.getElementById('itemSubcat').value = item.subcat || '';
+  if (item.img) {
+    document.getElementById('imgPreview').innerHTML = `<img src="${item.img}" onerror="this.parentElement.innerHTML='📦'">`;
+  } else {
+    document.getElementById('imgPreview').innerHTML = '<span class="icon">📷</span><span>Clique para upload ou use o link abaixo</span>';
+  }
+  populateCatSelect(item.cat);
+  selectPrioVal(item.prio);
+  selectOwnerVal(item.owner);
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+
+function populateCatSelect(selected) {
+  document.getElementById('itemCat').innerHTML = catKeys.map(k =>
+    `<option value="${k}" ${k===selected?'selected':''}>${CATS[k].label}</option>`
+  ).join('');
+}
+function syncCatSelect() {}
+
+function selectPrio(el) {
+  document.querySelectorAll('[data-prio]').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectPrioVal(v) {
+  document.querySelectorAll('[data-prio]').forEach(e => {
+    e.classList.toggle('selected', e.dataset.prio === v);
+  });
+}
+function selectOwner(el) {
+  document.querySelectorAll('[data-owner]').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectOwnerVal(v) {
+  document.querySelectorAll('[data-owner]').forEach(e => {
+    e.classList.toggle('selected', e.dataset.owner === v);
+  });
+}
+
+async function saveItem() {
+  const name = document.getElementById('itemName').value.trim();
+  if (!name) { document.getElementById('itemName').focus(); return; }
+  const prio = document.querySelector('[data-prio].selected')?.dataset.prio || 'u';
+  const owner = document.querySelector('[data-owner].selected')?.dataset.owner || 'marc';
+  const cat = document.getElementById('itemCat').value;
+  const subcat = document.getElementById('itemSubcat').value.trim() || CATS[cat].subs[0];
+  const price = document.getElementById('itemPrice').value.trim();
+  const link = document.getElementById('itemLink').value.trim();
+  const img = tempImgData || null;
+  if (!CATS[cat].subs.includes(subcat)) CATS[cat].subs.push(subcat);
+  const btn = document.querySelector('.btn-save');
+  btn.textContent = 'Salvando…'; btn.disabled = true;
+  try {
+    if (editId) {
+      const payload = { name, prio, owner, cat, subcat, price, link, img };
+      await dbUpdate(editId, payload);
+      const idx = items.findIndex(i => i.id === editId);
+      if (idx > -1) items[idx] = { ...items[idx], ...payload };
+    } else {
+      const newItem = { id: uid(), name, prio, owner, cat, subcat, price, link, img };
+      await dbInsert(newItem);
+      items.push(newItem);
+    }
+    activeCat = cat; activeSub = subcat;
+    closeModal(); render();
+    showToast('✅ Item salvo!');
+  } catch(e) {
+    showToast('❌ Erro ao salvar.', true);
+    console.error(e);
+  } finally {
+    btn.textContent = 'Salvar item 🌸'; btn.disabled = false;
+  }
+}
+
+/* ══════════════════════════════════
+   IMAGE HANDLING
+══════════════════════════════════ */
+document.getElementById('fileInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    tempImgData = e.target.result;
+    document.getElementById('imgPreview').innerHTML = `<img src="${tempImgData}">`;
+  };
+  reader.readAsDataURL(file);
+  this.value = '';
+});
+
+function loadImgUrl() {
+  const url = document.getElementById('imgUrl').value.trim();
+  if (!url) return;
+  tempImgData = url;
+  document.getElementById('imgPreview').innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='⚠️ Imagem não carregou'">`;
+}
+
+/* ══════════════════════════════════
+   DELETE
+══════════════════════════════════ */
+function askDel(id) { deleteId = id; document.getElementById('delOverlay').classList.add('open'); }
+function closeDel() { deleteId = null; document.getElementById('delOverlay').classList.remove('open'); }
+async function confirmDel() {
+  if (!deleteId) return;
+  try {
+    await dbDelete(deleteId);
+    items = items.filter(i => i.id !== deleteId);
+    closeDel(); render();
+    showToast('🗑️ Item removido!');
+  } catch(e) {
+    showToast('❌ Erro ao remover.', true);
+    console.error(e);
+    closeDel();
+  }
+}
+
+/* ══════════════════════════════════
+   PRICE MASK
+══════════════════════════════════ */
+function maskPrice(input) {
+  let v = input.value.replace(/\D/g,'');
+  if (!v) { input.value = ''; return; }
+  v = (parseInt(v)/100).toFixed(2);
+  input.value = 'R$ ' + v.replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+
+/* ══════════════════════════════════
+   CLICK OUTSIDE
+══════════════════════════════════ */
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.getElementById('delOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeDel();
+});
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+dbLoad();
+</script>
+</body>
+</html>
